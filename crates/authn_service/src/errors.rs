@@ -15,10 +15,7 @@ pub struct ErrorResponse {
 #[derive(ToSchema)]
 pub enum Error {
     // 500
-    #[schema(rename = "DB_TX_BEGIN_FAILED")]
-    DbTransactionBegin,
-    #[schema(rename = "DB_TX_COMMIT_FAILED")]
-    DbTransactionCommit,
+    // --- db ---
     #[schema(rename = "DB_INSERT_FAILED")]
     DbInsert,
     #[schema(rename = "DB_FETCH_FAILED")]
@@ -27,20 +24,28 @@ pub enum Error {
     DbUpdate,
     #[schema(rename = "DB_DELETE_FAILED")]
     DbDelete,
+    #[schema(rename = "DB_TX_BEGIN_FAILED")]
+    DbTransactionBegin,
+    #[schema(rename = "DB_TX_COMMIT_FAILED")]
+    DbTransactionCommit,
+    // --- cache ---
     #[schema(rename = "CACHE_SET_FAILED")]
     CacheSet,
     #[schema(rename = "CACHE_EXISTS_FAILED")]
     CacheExists,
+    // --- password ---
     #[schema(rename = "PASSWORD_HASH_CONTEXT_FAILED")]
     PasswordHashContext,
     #[schema(rename = "PASSWORD_HASH_ACTION_FAILED")]
     PasswordHashAction,
+    // --- gen ---
     #[schema(rename = "PKCE_GEN_FAILED")]
     PkceGen,
     #[schema(rename = "JWT_GEN_FAILED")]
     JwtGen,
     #[schema(rename = "TIME_GEN_FAILED")]
     TimeGen,
+    // --- nats ---
     #[schema(rename = "MSG_GEN_FAILED")]
     MsgGen,
     #[schema(rename = "MSG_PUB_FAILED")]
@@ -52,9 +57,7 @@ pub enum Error {
     InvalidGrant,
     #[schema(rename = "INVALID_CREDENTIALS")]
     InvalidCredentials,
-    #[schema(rename = "INVALID_REFRESH_TOKEN")]
-    InvalidRefreshToken,
-    // 401: jwt auth
+    // --- token ---
     #[schema(rename = "INVALID_TOKEN")]
     InvalidToken,
     #[schema(rename = "INVALID_TOKEN_ISSUER")]
@@ -67,6 +70,8 @@ pub enum Error {
     ExpiredToken,
     #[schema(rename = "BLACKLISTED_TOKEN")]
     BlacklistedToken,
+    #[schema(rename = "INVALID_REFRESH_TOKEN")]
+    InvalidRefreshToken,
     // 403
     #[serde(skip)]
     Forbidden,
@@ -76,18 +81,19 @@ pub enum Error {
     // 409
     #[schema(rename = "DUPLICATE_ENTITY")]
     DuplicateEntity,
+    // 410
+    #[schema(rename = "EXPIRED_CODE")]
+    ExpiredCode,
+    // 422
+    #[schema(rename = "INVALID_CODE")]
+    InvalidCode,
 }
 
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
         let (status, bytes): (StatusCode, &'static [u8]) = match self {
             // 500
-            Error::DbTransactionBegin => {
-                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_TX_BEGIN_FAILED\"}")
-            }
-            Error::DbTransactionCommit => {
-                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_TX_COMMIT_FAILED\"}")
-            }
+            // --- db ---
             Error::DbInsert => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_INSERT_FAILED\"}")
             }
@@ -100,12 +106,20 @@ impl IntoResponse for Error {
             Error::DbDelete => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_DELETE_FAILED\"}")
             }
+            Error::DbTransactionBegin => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_TX_BEGIN_FAILED\"}")
+            }
+            Error::DbTransactionCommit => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_TX_COMMIT_FAILED\"}")
+            }
+            // --- cache ---
             Error::CacheSet => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"CACHE_SET_FAILED\"}")
             }
             Error::CacheExists => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"CACHE_EXISTS_FAILED\"}")
             }
+            // --- password ---
             Error::PasswordHashContext => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 b"{\"error\": \"PASSWORD_HASH_CONTEXT_FAILED\"}",
@@ -113,6 +127,7 @@ impl IntoResponse for Error {
             Error::PasswordHashAction => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"PASSWORD_HASH_ACTION_FAILED\"}")
             }
+            // --- gen ---
             Error::PkceGen => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"PKCE_GEN_FAILED\"}")
             }
@@ -122,6 +137,7 @@ impl IntoResponse for Error {
             Error::TimeGen => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"TIME_GEN_FAILED\"}")
             }
+            // --- nats ---
             Error::MsgGen => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"MSG_GEN_FAILED\"}")
             }
@@ -136,10 +152,7 @@ impl IntoResponse for Error {
             Error::InvalidCredentials => {
                 (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_CREDENTIALS\"}")
             }
-            Error::InvalidRefreshToken => {
-                (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_REFRESH_TOKEN\"}")
-            }
-            // 401: jwt auth
+            // --- token ---
             Error::InvalidToken => (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_TOKEN\"}"),
             Error::InvalidTokenIssuer => {
                 (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_TOKEN_ISSUER\"}")
@@ -154,12 +167,21 @@ impl IntoResponse for Error {
             Error::BlacklistedToken => {
                 (StatusCode::UNAUTHORIZED, b"{\"error\": \"BLACKLISTED_TOKEN\"}")
             }
+            Error::InvalidRefreshToken => {
+                (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_REFRESH_TOKEN\"}")
+            }
             // 403
             Error::Forbidden => (StatusCode::FORBIDDEN, b""),
             // 404
             Error::NotFound => (StatusCode::NOT_FOUND, b""),
             // 409
             Error::DuplicateEntity => (StatusCode::CONFLICT, b"{\"error\": \"DUPLICATE_ENTITY\"}"),
+            // 410
+            Error::ExpiredCode => (StatusCode::GONE, b"{\"error\": \"EXPIRED_CODE\"}"),
+            // 422
+            Error::InvalidCode => {
+                (StatusCode::UNPROCESSABLE_ENTITY, b"{\"error\": \"INVALID_CODE\"}")
+            }
         };
 
         let mut response = Response::new(Body::from(bytes));

@@ -11,6 +11,7 @@ pub mod login;
 pub mod login_with_google;
 pub mod logout;
 pub mod register;
+pub mod verify;
 
 pub use pagination::Pagination;
 pub use validation::{ValidatedJson, ValidationErrorResponse};

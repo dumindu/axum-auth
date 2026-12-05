@@ -147,17 +147,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /v1/verify:
+    post:
+      tags:
+      - auth
+      operationId: verify
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+        required: true
+      responses:
+        '200':
+          description: A successful verification
+        '400':
+          description: An invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: An invalid verification code
+        '410':
+          description: An expired verification code
+        '422':
+          description: An unprocessable payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '500':
+          description: An internal failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
     Error:
       type: string
       enum:
-      - DB_TX_BEGIN_FAILED
-      - DB_TX_COMMIT_FAILED
       - DB_INSERT_FAILED
       - DB_FETCH_FAILED
       - DB_UPDATE_FAILED
       - DB_DELETE_FAILED
+      - DB_TX_BEGIN_FAILED
+      - DB_TX_COMMIT_FAILED
       - CACHE_SET_FAILED
       - CACHE_EXISTS_FAILED
       - PASSWORD_HASH_CONTEXT_FAILED
@@ -170,14 +206,16 @@ components:
       - MSG_ACK_FAILED
       - INVALID_GRANT
       - INVALID_CREDENTIALS
-      - INVALID_REFRESH_TOKEN
       - INVALID_TOKEN
       - INVALID_TOKEN_ISSUER
       - INVALID_TOKEN_AUDIENCE
       - NOT_YET_VALID_TOKEN
       - EXPIRED_TOKEN
       - BLACKLISTED_TOKEN
+      - INVALID_REFRESH_TOKEN
       - DUPLICATE_ENTITY
+      - EXPIRED_CODE
+      - INVALID_CODE
     ErrorResponse:
       type: object
       required:
@@ -260,3 +298,19 @@ components:
             type: string
       examples:
       - '{ "errors": { "image_url": "Must be a valid URL", "title": "Must be at least 1 character long" } }'
+    VerificationRequest:
+      type: object
+      required:
+      - email
+      - code
+      properties:
+        code:
+          type: string
+          examples:
+          - ABC123
+          maxLength: 6
+          minLength: 6
+        email:
+          type: string
+          examples:
+          - user@mail.com

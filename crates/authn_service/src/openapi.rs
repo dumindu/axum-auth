@@ -16,6 +16,7 @@ pub struct ApiDoc;
 pub fn build_api_doc() -> OpenApiDoc {
     let mut openapi = ApiDoc::openapi();
     openapi.merge(crate::app::register::Api::openapi());
+    openapi.merge(crate::app::verify::Api::openapi());
     openapi.merge(crate::app::login::Api::openapi());
     openapi.merge(crate::app::login_with_google::Api::openapi());
     openapi.merge(crate::app::logout::Api::openapi());

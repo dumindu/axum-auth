@@ -21,7 +21,7 @@ pub mod google {
         config: Config,
         auth_url: Url,
         token_url: Url,
-        revoke_url: Url,
+        // revoke_url: Url,
     }
 
     impl Client {
@@ -34,7 +34,7 @@ pub mod google {
 
             let mut auth_url = Url::parse("https://accounts.google.com/o/oauth2/v2/auth").unwrap();
             let token_url = Url::parse("https://oauth2.googleapis.com/token").unwrap();
-            let revoke_url = Url::parse("https://oauth2.googleapis.com/revoke").unwrap();
+            let _revoke_url = Url::parse("https://oauth2.googleapis.com/revoke").unwrap();
 
             auth_url
                 .query_pairs_mut()
@@ -45,7 +45,7 @@ pub mod google {
                 .append_pair("code_challenge_method", "S256")
                 .append_pair("redirect_uri", &config.redirect_uri);
 
-            Self { http, config, auth_url, token_url, revoke_url }
+            Self { http, config, auth_url, token_url /* revoke_url */ }
         }
 
         pub async fn authorization_url(&self, state: &str, nonce: &str, challenge: &str) -> Url {

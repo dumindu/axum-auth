@@ -60,6 +60,7 @@ pub fn init(state: AppState) -> Router {
     Router::new()
         .route("/livez", get(livez))
         .nest("/v1/register", app::register::router())
+        .nest("/v1/verify", app::verify::router())
         .nest("/v1/login", app::login::router())
         .nest("/v1/google/login", app::login_with_google::router())
         .merge(protected_router)
