@@ -22,6 +22,7 @@ build:
 # Run cargo clean on the workspace members
 clean:
     cargo clean
+    rm -rf ./crates/{authn_service,authn_worker_notify}/.docker
 
 # Run cargo test on the workspace members
 test:

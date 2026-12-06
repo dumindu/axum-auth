@@ -26,13 +26,13 @@ use crate::{
     ),
     responses(
         (
-            status = 200, description = "A successful logout",
+            status = 200, description = "Logout successful",
             headers(
                 ("Set-Cookie" = String, description = "refresh_token; Secure;HTTP-only;session cookie;Max-Age=-2days"),
             )
         ),
-        (status = 401, description = "unauthorized request", body = ErrorResponse),
-        (status = 500, description = "An internal failure", body = ErrorResponse)
+        (status = 401, description = "Unauthorized request", body = ErrorResponse),
+        (status = 500, description = "Internal failure", body = ErrorResponse)
     )
 )]
 pub async fn logout(

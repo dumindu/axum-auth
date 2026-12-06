@@ -23,6 +23,7 @@ build:
 # Run cargo clean on the authn_email_worker package
 clean:
     cargo clean --package authn_email_worker
+    rm -rf ./.docker
 
 # Run cargo test
 test:

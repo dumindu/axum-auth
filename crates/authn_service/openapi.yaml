@@ -16,14 +16,14 @@ paths:
       operationId: login_with_google
       responses:
         '303':
-          description: A successful redirect request
+          description: Redirect request successful
           headers:
             Location:
               schema:
                 type: string
               description: Google OAuth2 authorization URL
         '500':
-          description: An internal failure
+          description: Internal failure
           content:
             application/json:
               schema:
@@ -41,7 +41,7 @@ paths:
         required: true
       responses:
         '200':
-          description: A successful login
+          description: Login successful
           headers:
             Set-Cookie:
               schema:
@@ -55,27 +55,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
         '400':
-          description: An invalid payload
+          description: Invalid payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '401':
-          description: An invalid credentials
+          description: Invalid credentials
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: A forbidden request
+          description: Forbidden request
         '422':
-          description: An unprocessable payload
+          description: Unprocessable payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
         '500':
-          description: An internal failure
+          description: Internal failure
           content:
             application/json:
               schema:
@@ -87,20 +87,20 @@ paths:
       operationId: logout
       responses:
         '200':
-          description: A successful logout
+          description: Logout successful
           headers:
             Set-Cookie:
               schema:
                 type: string
               description: refresh_token; Secure;HTTP-only;session cookie;Max-Age=-2days
         '401':
-          description: unauthorized request
+          description: Unauthorized request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
-          description: An internal failure
+          description: Internal failure
           content:
             application/json:
               schema:
@@ -120,29 +120,29 @@ paths:
         required: true
       responses:
         '201':
-          description: A successful registration
+          description: Registration successful
         '400':
-          description: An invalid payload
+          description: Invalid payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: A forbidden request
+          description: Forbidden request
         '409':
-          description: A duplicate entity
+          description: Duplicate entity
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
-          description: An unprocessable payload
+          description: Unprocessable payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
         '500':
-          description: An internal failure
+          description: Internal failure
           content:
             application/json:
               schema:
@@ -160,25 +160,25 @@ paths:
         required: true
       responses:
         '200':
-          description: A successful verification
+          description: Verification successful
         '400':
-          description: An invalid payload
+          description: Invalid payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '401':
-          description: An invalid verification code
+          description: Invalid verification code
         '410':
-          description: An expired verification code
+          description: Expired verification code
         '422':
-          description: An unprocessable payload
+          description: Unprocessable payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationErrorResponse'
         '500':
-          description: An internal failure
+          description: Internal failure
           content:
             application/json:
               schema:

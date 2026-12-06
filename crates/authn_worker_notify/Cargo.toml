@@ -9,8 +9,8 @@ name = "worker"
 path = "src/bin/worker.rs"
 
 [dependencies]
-anyhow = "1.0.104"
-async-nats = "0.52.0"
+anyhow = "1.0.105"
+async-nats = "0.53.0"
 envconfig = "0.11.1"
 jiff = "0.2.38"
 mimalloc = "0.1.52"
@@ -21,7 +21,7 @@ tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["json", "env-filter"] }
 futures-util = "0.3.34"
 rkyv = { version = "0.8.18", features = ["unaligned"] }
-lettre = { version = "0.11.23", default-features = false, features = ["tokio1", "tokio1-native-tls", "builder", "smtp-transport", "pool"] }
+lettre = { version = "0.11.25", default-features = false, features = ["tokio1", "tokio1-native-tls", "builder", "smtp-transport", "pool"] }
 tokio-util = { version = "0.7.20", features = ["rt"] }
 
 [target.'cfg(target_env = "musl")'.dependencies]

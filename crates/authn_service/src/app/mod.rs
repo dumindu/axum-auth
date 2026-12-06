@@ -1,6 +1,7 @@
 mod cookies;
 mod pagination;
 mod password;
+mod session;
 mod sha_hashes;
 mod validation;
 mod verification;

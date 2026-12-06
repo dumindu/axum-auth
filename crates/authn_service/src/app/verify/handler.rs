@@ -18,12 +18,12 @@ use crate::{
     tag = "auth",
     request_body = VerificationRequest,
     responses(
-        (status = 200, description = "A successful verification"),
-        (status = 400, description = "An invalid payload", body = ErrorResponse),
-        (status = 401, description = "An invalid verification code"),
-        (status = 410, description = "An expired verification code"),
-        (status = 422, description = "An unprocessable payload", body = ValidationErrorResponse),
-        (status = 500, description = "An internal failure", body = ErrorResponse)
+        (status = 200, description = "Verification successful"),
+        (status = 400, description = "Invalid payload", body = ErrorResponse),
+        (status = 401, description = "Invalid verification code"),
+        (status = 410, description = "Expired verification code"),
+        (status = 422, description = "Unprocessable payload", body = ValidationErrorResponse),
+        (status = 500, description = "Internal failure", body = ErrorResponse)
     )
 )]
 pub async fn verify(

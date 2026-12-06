@@ -23,6 +23,7 @@ build:
 # Run cargo clean on the authn_service package
 clean:
     cargo clean --package authn_service
+    rm -rf ./.docker
 
 # Run cargo test
 test:

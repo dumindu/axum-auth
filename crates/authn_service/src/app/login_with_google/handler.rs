@@ -24,12 +24,12 @@ const CHALLENGE_LIFETIME: SignedDuration = SignedDuration::from_mins(5);
     responses(
         (
             status = 303,
-            description = "A successful redirect request",
+            description = "Redirect request successful",
             headers(
                 ("Location" = String, description = "Google OAuth2 authorization URL")
             )
         ),
-        (status = 500, description = "An internal failure", body = ErrorResponse)
+        (status = 500, description = "Internal failure", body = ErrorResponse)
     )
 )]
 pub async fn login_with_google(

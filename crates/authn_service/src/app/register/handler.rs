@@ -16,12 +16,12 @@ use crate::{
     tag = "auth",
     request_body = RegistrationRequest,
     responses(
-        (status = 201, description = "A successful registration"),
-        (status = 400, description = "An invalid payload", body = ErrorResponse),
-        (status = 403, description = "A forbidden request"),
-        (status = 409, description = "A duplicate entity", body = ErrorResponse),
-        (status = 422, description = "An unprocessable payload", body = ValidationErrorResponse),
-        (status = 500, description = "An internal failure", body = ErrorResponse)
+        (status = 201, description = "Registration successful"),
+        (status = 400, description = "Invalid payload", body = ErrorResponse),
+        (status = 403, description = "Forbidden request"),
+        (status = 409, description = "Duplicate entity", body = ErrorResponse),
+        (status = 422, description = "Unprocessable payload", body = ValidationErrorResponse),
+        (status = 500, description = "Internal failure", body = ErrorResponse)
     )
 )]
 pub async fn register(
