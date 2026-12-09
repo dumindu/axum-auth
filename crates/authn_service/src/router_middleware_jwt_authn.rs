@@ -62,38 +62,26 @@ impl DecodedClaims {
     }
 }
 
-fn base64_url_json_decode<T: DeserializeOwned>(encoded: &str) -> Result<T, anyhow::Error> {
+fn base64_url_json_decode<T: DeserializeOwned>(encoded: &str) -> anyhow::Result<T> {
     let json = URL_SAFE_NO_PAD.decode(encoded)?;
     Ok(serde_json::from_slice(&json)?)
 }
 
-pub fn validate_token(conf: &JwtTokenConf, token: &str) -> Result<(User, Token), anyhow::Error> {
-    let parts: Vec<&str> = token.split('.').collect();
-    if parts.len() != 3 {
-        Err(ErrorKind::Invalid)?;
-    }
+pub fn validate_token(conf: &JwtTokenConf, token: &str) -> anyhow::Result<(User, Token)> {
+    let (signed_part, signature) = token.rsplit_once('.').ok_or(ErrorKind::Invalid)?;
+    let (header, claims) = signed_part.split_once('.').ok_or(ErrorKind::Invalid)?;
 
-    let encoded_header = parts[0];
-    let encoded_claims = parts[1];
-    let encoded_signature = parts[2];
-    if encoded_header.is_empty() || encoded_claims.is_empty() || encoded_signature.is_empty() {
-        Err(ErrorKind::Invalid)?;
-    }
-
-    let header: DecodedHeader = base64_url_json_decode(encoded_header)?;
+    let header: DecodedHeader = base64_url_json_decode(header)?;
     if header.alg != HEADER_ALG || header.typ != HEADER_TYP {
         Err(ErrorKind::Invalid)?;
     }
 
-    let signature_bytes = URL_SAFE_NO_PAD.decode(encoded_signature)?;
-    let signature = Signature::from_slice(&signature_bytes)?;
+    let signature = URL_SAFE_NO_PAD.decode(signature)?;
+    let sig = Signature::from_slice(&signature)?;
+    let key = SigningKey::from_pkcs8_pem(&conf.private_key.expose_str().replace("\\n", "\n"))?;
+    key.verify(signed_part.as_bytes(), &sig)?;
 
-    let signing_key =
-        SigningKey::from_pkcs8_pem(&conf.private_key.expose_str().replace("\\n", "\n"))?;
-    let signing_input = format!("{}.{}", encoded_header, encoded_claims);
-    signing_key.verify(signing_input.as_bytes(), &signature)?;
-
-    let claims: DecodedClaims = base64_url_json_decode(encoded_claims)?;
+    let claims: DecodedClaims = base64_url_json_decode(claims)?;
     let now = Timestamp::now().as_second() as u64;
 
     if claims.issuer != conf.issuer {

@@ -49,7 +49,7 @@ struct Claims<'a> {
     pub device_id: &'a Uuid,
 }
 
-fn base64_url_json_encode<T: Serialize>(obj: &T) -> Result<String, anyhow::Error> {
+fn base64_url_json_encode<T: Serialize>(obj: &T) -> anyhow::Result<String> {
     let json = serde_json::to_vec(obj)?;
     Ok(URL_SAFE_NO_PAD.encode(json))
 }
@@ -60,7 +60,7 @@ pub fn generate_token_response(
     device_id: &Uuid,
     token_id: &Uuid,
     token_family_id: &Uuid,
-) -> Result<LoginResponse, anyhow::Error> {
+) -> anyhow::Result<LoginResponse> {
     let now = Timestamp::now();
     let issued_at = now.as_second() as u64;
 

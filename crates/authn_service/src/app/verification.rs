@@ -1,4 +1,3 @@
-use anyhow::Error;
 use blake3::hash;
 use jiff::{Timestamp, ToSpan, Zoned};
 use rand::{RngExt, distr::Alphanumeric};
@@ -13,7 +12,7 @@ pub struct Verification {
 }
 
 impl Verification {
-    pub fn new() -> Result<Self, Error> {
+    pub fn new() -> anyhow::Result<Self> {
         let mut rng = rand::rng();
         let code = (0..LENGTH)
             .map(|_| rng.sample(Alphanumeric) as char)
