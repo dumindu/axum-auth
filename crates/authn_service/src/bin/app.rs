@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use async_nats::{ConnectOptions, jetstream};
-use authn_service::{AppConf, AppState, GoogleOAuth2Client, models::*, routes};
+use authn_service::{AppConf, AppState, models::*, oauth2_google, routes};
 use mimalloc::MiMalloc;
 use tracing::info;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
@@ -60,14 +60,14 @@ async fn main() -> anyhow::Result<()> {
         .build()?;
 
     let google_oauth2 =
-        GoogleOAuth2Client::new(&conf.oauth2.google, &conf.oauth2.redirect_host, http_client);
+        oauth2_google::Client::new(&conf.oauth2.google, &conf.oauth2.redirect_host, http_client);
 
     let addr = conf.server.to_addr();
     let state = AppState {
         db,
         cache,
         js,
-        google_oauth2,
+        oauth2_google: google_oauth2,
         server_conf: conf.server,
         secrets_conf: conf.secrets,
         jwt_token_conf: conf.jwt,

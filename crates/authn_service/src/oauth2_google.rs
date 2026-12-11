@@ -1,29 +1,18 @@
-use aws_lc_rs::signature::{RSA_PKCS1_2048_8192_SHA256, RsaPublicKeyComponents};
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use jiff::Timestamp;
 use reqwest::{
     Client as HttpClient, Url,
     header::{CONTENT_TYPE, HeaderValue},
 };
-use serde::{Deserialize, de::DeserializeOwned};
+use serde::Deserialize;
 
 use crate::{GoogleOAuth2Conf, config::SecretString};
 
 const FORM_HEADER: HeaderValue = HeaderValue::from_static("application/x-www-form-urlencoded");
-const HEADER_ALG: &str = "RS256";
 
 #[derive(Clone)]
 struct Config {
     client_id: SecretString,
     client_secret: SecretString,
     redirect_uri: String,
-    issuer: String,
-}
-
-#[derive(thiserror::Error, Debug)]
-pub enum ErrorKind {
-    #[error("INVALID_TOKEN")]
-    InvalidToken,
 }
 
 #[derive(Clone)]
@@ -42,7 +31,6 @@ impl Client {
             client_id: conf.client_id.clone(),
             client_secret: conf.client_secret.clone(),
             redirect_uri: format!("{}/v1/google/login/callback", redirect_host),
-            issuer: "https://accounts.google.com".to_owned(),
         };
 
         let mut auth_url = Url::parse("https://accounts.google.com/o/oauth2/v2/auth").unwrap();
@@ -60,6 +48,13 @@ impl Client {
             .append_pair("redirect_uri", &config.redirect_uri);
 
         Self { http, config, auth_url, token_url, revoke_url, jwk_url }
+    }
+
+    pub async fn jwks(&self) -> anyhow::Result<Jwks> {
+        let resp = self.http.get(self.jwk_url.clone()).send().await?.error_for_status()?;
+        let jwks = resp.json::<Jwks>().await?;
+
+        Ok(jwks)
     }
 
     pub async fn authorization_url(&self, state: &str, nonce: &str, challenge: &str) -> Url {
@@ -106,90 +101,21 @@ impl Client {
 
         Ok(())
     }
-
-    pub async fn jwk(&self) -> anyhow::Result<Jwks> {
-        let resp = self.http.get(self.jwk_url.clone()).send().await?.error_for_status()?;
-        let jwks = resp.json::<Jwks>().await?;
-
-        Ok(jwks)
-    }
-
-    pub async fn verify_token(
-        &self,
-        token: &str,
-        nonce: &str,
-        jwks: &Jwks,
-    ) -> anyhow::Result<TokenClaims> {
-        let (signed_part, signature) = token.rsplit_once('.').ok_or(ErrorKind::InvalidToken)?;
-        let (header, claims) = signed_part.split_once('.').ok_or(ErrorKind::InvalidToken)?;
-
-        let header: TokenHeader = base64_url_json_decode(header)?;
-        if header.alg != HEADER_ALG || header.kid.is_empty() {
-            Err(ErrorKind::InvalidToken)?;
-        }
-
-        let Some(jwk) = jwks.keys.iter().find(|k| k.kid == header.kid) else {
-            return Err(ErrorKind::InvalidToken)?;
-        };
-        let n: Vec<u8> = base64_url_decode(&jwk.n)?;
-        let e: Vec<u8> = base64_url_decode(&jwk.e)?;
-        let sig: Vec<u8> = base64_url_decode(signature)?;
-
-        let key = RsaPublicKeyComponents { n: &n, e: &e };
-        key.verify(&RSA_PKCS1_2048_8192_SHA256, signed_part.as_bytes(), &sig)?;
-
-        let claims: TokenClaims = base64_url_json_decode(claims)?;
-        if claims.nonce != nonce
-            || claims.exp <= Timestamp::now().as_second() as u64
-            || claims.iss != self.config.issuer
-        {
-            Err(ErrorKind::InvalidToken)?;
-        }
-
-        Ok(claims)
-    }
-}
-
-#[derive(Debug, Deserialize)]
-struct Token {
-    pub access_token: String,
-}
-
-#[derive(Debug, Deserialize)]
-struct TokenHeader {
-    pub alg: String,
-    pub kid: String,
 }
 
 #[derive(Deserialize)]
-struct TokenClaims {
-    pub sub: String,
-    pub aud: String,
-    pub iss: String,
-    pub iat: u64,
-    pub exp: u64,
-    pub nonce: String,
-    pub email: String,
-    pub email_verified: bool,
-}
-
-#[derive(Deserialize)]
-struct Jwks {
+pub struct Jwks {
     pub keys: Vec<Jwk>,
 }
 
 #[derive(Deserialize)]
-struct Jwk {
+pub struct Jwk {
     pub kid: String,
     pub n: String,
     pub e: String,
 }
 
-fn base64_url_json_decode<T: DeserializeOwned>(encoded: &str) -> anyhow::Result<T> {
-    let json = URL_SAFE_NO_PAD.decode(encoded)?;
-    Ok(serde_json::from_slice(&json)?)
-}
-
-fn base64_url_decode(encoded: &str) -> anyhow::Result<Vec<u8>> {
-    Ok(URL_SAFE_NO_PAD.decode(encoded)?)
+#[derive(Debug, Deserialize)]
+pub struct Token {
+    pub access_token: String,
 }

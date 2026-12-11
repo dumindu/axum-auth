@@ -57,7 +57,7 @@ pub async fn login_with_google(
     })?;
 
     let (state_string, nonce_string) = (state_uuid.to_string(), nonce_uuid.to_string());
-    let url = state.google_oauth2.authorization_url(&state_string, &nonce_string, &challenge).await;
+    let url = state.oauth2_google.authorization_url(&state_string, &nonce_string, &challenge).await;
 
     Ok(Redirect::to(url.as_str()))
 }

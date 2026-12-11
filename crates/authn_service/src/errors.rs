@@ -52,6 +52,15 @@ pub enum Error {
     MsgPub,
     #[schema(rename = "MSG_ACK_FAILED")]
     MsgAck,
+    // --- oauth2 ---
+    #[schema(rename = "OAUTH2_INVALID_TOKEN")]
+    Oauth2InvalidToken,
+    #[schema(rename = "OAUTH2_PROVIDER_JWK_FAILED")]
+    Oauth2ProviderJwk,
+    #[schema(rename = "OAUTH2_EXCHANGE_CODE_FAILED")]
+    Oauth2ExchangeCode,
+    #[schema(rename = "OAUTH2_REVOKE_TOKEN_FAILED")]
+    Oauth2RevokeToken,
     // 401
     #[schema(rename = "INVALID_GRANT")]
     InvalidGrant,
@@ -147,6 +156,16 @@ impl IntoResponse for Error {
             Error::MsgAck => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"MSG_ACK_FAILED\"}")
             }
+            // --- oauth2 ---
+            Error::Oauth2ProviderJwk => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_PROVIDER_JWK_FAILED\"}")
+            }
+            Error::Oauth2ExchangeCode => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_EXCHANGE_CODE_FAILED\"}")
+            }
+            Error::Oauth2RevokeToken => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_REVOKE_TOKEN_FAILED\"}")
+            }
             // 401
             Error::InvalidGrant => (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_GRANT\"}"),
             Error::InvalidCredentials => {
@@ -169,6 +188,10 @@ impl IntoResponse for Error {
             }
             Error::InvalidRefreshToken => {
                 (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_REFRESH_TOKEN\"}")
+            }
+            // --- oauth2 ---
+            Error::Oauth2InvalidToken => {
+                (StatusCode::UNAUTHORIZED, b"{\"error\": \"OAUTH2_INVALID_TOKEN\"}")
             }
             // 403
             Error::Forbidden => (StatusCode::FORBIDDEN, b""),
