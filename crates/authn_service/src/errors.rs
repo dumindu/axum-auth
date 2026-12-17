@@ -22,6 +22,8 @@ pub enum Error {
     DbFetch,
     #[schema(rename = "DB_UPDATE_FAILED")]
     DbUpdate,
+    #[schema(rename = "DB_UPSERT_FAILED")]
+    DbUpsert,
     #[schema(rename = "DB_DELETE_FAILED")]
     DbDelete,
     #[schema(rename = "DB_TX_BEGIN_FAILED")]
@@ -53,12 +55,12 @@ pub enum Error {
     #[schema(rename = "MSG_ACK_FAILED")]
     MsgAck,
     // --- oauth2 ---
-    #[schema(rename = "OAUTH2_INVALID_TOKEN")]
-    Oauth2InvalidToken,
-    #[schema(rename = "OAUTH2_PROVIDER_JWK_FAILED")]
-    Oauth2ProviderJwk,
     #[schema(rename = "OAUTH2_EXCHANGE_CODE_FAILED")]
     Oauth2ExchangeCode,
+    #[schema(rename = "OAUTH2_JWKS_FAILED")]
+    Oauth2Jwks,
+    #[schema(rename = "OAUTH2_INVALID_TOKEN")]
+    Oauth2InvalidToken,
     #[schema(rename = "OAUTH2_REVOKE_TOKEN_FAILED")]
     Oauth2RevokeToken,
     // 401
@@ -81,6 +83,9 @@ pub enum Error {
     BlacklistedToken,
     #[schema(rename = "INVALID_REFRESH_TOKEN")]
     InvalidRefreshToken,
+    // --- oauth2 ---
+    #[schema(rename = "OAUTH2_INVALID_CALLBACK")]
+    Oauth2InvalidCallback,
     // 403
     #[serde(skip)]
     Forbidden,
@@ -111,6 +116,9 @@ impl IntoResponse for Error {
             }
             Error::DbUpdate => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_UPDATE_FAILED\"}")
+            }
+            Error::DbUpsert => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_UPSERT_FAILED\"}")
             }
             Error::DbDelete => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"DB_DELETE_FAILED\"}")
@@ -157,11 +165,14 @@ impl IntoResponse for Error {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"MSG_ACK_FAILED\"}")
             }
             // --- oauth2 ---
-            Error::Oauth2ProviderJwk => {
-                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_PROVIDER_JWK_FAILED\"}")
+            Error::Oauth2InvalidCallback => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_INVALID_CALLBACK\"}")
             }
             Error::Oauth2ExchangeCode => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_EXCHANGE_CODE_FAILED\"}")
+            }
+            Error::Oauth2Jwks => {
+                (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_JWKS_FAILED\"}")
             }
             Error::Oauth2RevokeToken => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_REVOKE_TOKEN_FAILED\"}")

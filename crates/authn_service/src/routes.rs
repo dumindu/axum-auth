@@ -63,6 +63,7 @@ pub fn init(state: AppState) -> Router {
         .nest("/v1/verify", app::verify::router())
         .nest("/v1/login", app::login::router())
         .nest("/v1/google/login", app::login_with_google::router())
+        .nest("/v1/google/login/callback", app::login_callback_google::router())
         .merge(protected_router)
         .layer(DefaultBodyLimit::max(state.server_conf.default_body_limit))
         .layer(middleware) // Request Id, tracing/ request logs

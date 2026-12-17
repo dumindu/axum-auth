@@ -10,6 +10,9 @@ pub struct UserIdentity {
     #[auto]
     pub created_at: Timestamp,
 
+    #[update(Timestamp::now())]
+    pub last_used_at: Timestamp,
+
     #[key]
     pub id: Uuid,
 

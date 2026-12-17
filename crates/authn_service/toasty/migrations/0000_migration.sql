@@ -70,6 +70,7 @@ CREATE INDEX "index_webauthn_challenges_by_expires_at" ON "webauthn_challenges" 
 CREATE TABLE "user_identities"
 (
     "created_at"      TIMESTAMPTZ(6) NOT NULL,
+    "last_used_at"    TIMESTAMPTZ(6) NOT NULL,
     "id"              UUID NOT NULL,
     "user_id"         UUID NOT NULL,
     "provider"        TEXT NOT NULL,

@@ -1,12 +1,12 @@
 mod handler;
 
-use axum::{Router, routing::get};
+use axum::{Router, routing::post};
 use utoipa::OpenApi;
 
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
-    Router::new().route("/", get(handler::login_with_google))
+    Router::new().route("/", post(handler::login_with_google))
 }
 
 #[derive(OpenApi)]

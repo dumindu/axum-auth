@@ -117,5 +117,6 @@ pub struct Jwk {
 
 #[derive(Debug, Deserialize)]
 pub struct Token {
+    pub id_token: String,
     pub access_token: String,
 }

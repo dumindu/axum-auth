@@ -30,7 +30,6 @@ pub struct Claims {
     pub email_verified: bool,
 }
 
-#[expect(dead_code, reason = "todo")]
 pub async fn verify_google_token(
     token: &str,
     nonce: &str,

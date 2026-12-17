@@ -2,13 +2,13 @@ use axum::{extract::State, http::StatusCode, response::IntoResponse};
 use blake3::hash;
 use jiff::Timestamp;
 use nats_messages::authn::VerificationEmail;
-use tracing::error;
+use tracing::{error, info};
 
 use super::payload::VerificationRequest;
 use crate::{
     app::{ValidatedJson, ValidationErrorResponse, verification::Verification},
     errors::{Error, ErrorResponse},
-    models::{Registration, User, UserPassword, UserStatus},
+    models::{Registration, User, UserStatus},
     state::AppState,
 };
 
@@ -101,17 +101,15 @@ pub async fn verify(
         Error::DbTransactionBegin
     })?;
 
-    let user = toasty::create!(User { email: email.to_owned(), status: UserStatus::Active })
-        .exec(&mut tx)
-        .await
-        .map_err(|error| {
-            error!(target: "db", %error, "db insert failed");
-            Error::DbInsert
-        })?;
-
-    let _ = toasty::create!(UserPassword {
-        password_hash: registration.password_hash.clone(),
-        user_id: user.id
+    let now = Timestamp::now();
+    let user = toasty::create!(User {
+        email: email.to_owned(),
+        status: UserStatus::Active,
+        password: {
+            password_hash: registration.password_hash.clone(),
+            created_at: now,
+            updated_at: now
+        }
     })
     .exec(&mut tx)
     .await
@@ -124,6 +122,8 @@ pub async fn verify(
         error!(target: "db", %error, "db delete failed");
         Error::DbDelete
     })?;
+
+    info!(id = %user.id, "user created");
 
     tx.commit().await.map_err(|error| {
         error!(target: "db", %error, "db tx commit failed");

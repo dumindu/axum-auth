@@ -10,7 +10,7 @@ servers:
   description: Development
 paths:
   /v1/google/login:
-    get:
+    post:
       tags:
       - auth
       operationId: login_with_google
@@ -22,6 +22,68 @@ paths:
               schema:
                 type: string
               description: Google OAuth2 authorization URL
+        '500':
+          description: Internal failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /v1/google/login/callback:
+    get:
+      tags:
+      - auth
+      operationId: login_callback_google
+      parameters:
+      - name: code
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      - name: state
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      - name: error
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      responses:
+        '200':
+          description: Login successful
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: |-
+                Returns two cookies:
+                1. refresh_token; Secure;HTTP-only;session cookie;Max-Age=7days
+                2. device_id; Secure;HTTP-only;Max-Age=90days
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Invalid query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden request
         '500':
           description: Internal failure
           content:
@@ -191,6 +253,7 @@ components:
       - DB_INSERT_FAILED
       - DB_FETCH_FAILED
       - DB_UPDATE_FAILED
+      - DB_UPSERT_FAILED
       - DB_DELETE_FAILED
       - DB_TX_BEGIN_FAILED
       - DB_TX_COMMIT_FAILED
@@ -204,6 +267,10 @@ components:
       - MSG_GEN_FAILED
       - MSG_PUB_FAILED
       - MSG_ACK_FAILED
+      - OAUTH2_EXCHANGE_CODE_FAILED
+      - OAUTH2_JWKS_FAILED
+      - OAUTH2_INVALID_TOKEN
+      - OAUTH2_REVOKE_TOKEN_FAILED
       - INVALID_GRANT
       - INVALID_CREDENTIALS
       - INVALID_TOKEN
@@ -213,6 +280,7 @@ components:
       - EXPIRED_TOKEN
       - BLACKLISTED_TOKEN
       - INVALID_REFRESH_TOKEN
+      - OAUTH2_INVALID_CALLBACK
       - DUPLICATE_ENTITY
       - EXPIRED_CODE
       - INVALID_CODE

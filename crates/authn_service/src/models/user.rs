@@ -4,7 +4,7 @@ use toasty::{Deferred, Embed, Model};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::{UserDevice, UserPassword};
+use super::{UserDevice, UserIdentity, UserPassword};
 
 #[derive(Debug, Model, Serialize, ToSchema)]
 #[unique(email)]
@@ -34,6 +34,10 @@ pub struct User {
     #[has_many]
     #[serde(skip)]
     pub devices: Vec<UserDevice>,
+
+    #[has_many]
+    #[serde(skip)]
+    pub identity: Vec<UserIdentity>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Embed, Serialize, Deserialize, ToSchema)]

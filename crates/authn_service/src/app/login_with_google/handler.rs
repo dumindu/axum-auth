@@ -18,7 +18,7 @@ const FLOW_TYPE: &str = "login";
 const CHALLENGE_LIFETIME: SignedDuration = SignedDuration::from_mins(5);
 
 #[utoipa::path(
-    get,
+    post,
     path = "/v1/google/login",
     tag = "auth",
     responses(
