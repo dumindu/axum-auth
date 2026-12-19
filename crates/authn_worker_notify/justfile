@@ -20,9 +20,9 @@ check:
 build:
     cargo build --all-targets
 
-# Run cargo clean on the authn_email_worker package
+# Run cargo clean on the authn_worker_notify package
 clean:
-    cargo clean --package authn_email_worker
+    cargo clean --package authn_worker_notify
     rm -rf ./.docker
 
 # Run cargo test

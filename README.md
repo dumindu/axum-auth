@@ -15,6 +15,7 @@ workspace
 │   │   │   │   ├── app.rs
 │   │   │   │   ├── migration.rs
 │   │   │   │   └── apidoc.rs
+│   │   │   │
 │   │   │   ├── app
 │   │   │   │   ├── login
 │   │   │   │   │   ├── mod.rs
@@ -39,34 +40,36 @@ workspace
 │   │   │   │   │   ├── handler.rs
 │   │   │   │   │   └── payload.rs
 │   │   │   │   ├── mod.rs
-│   │   │   │   ├── jwt_token.rs
-│   │   │   │   ├── caches.rs
-│   │   │   │   ├── cookies.rs
 │   │   │   │   ├── oauth2_tokens.rs
-│   │   │   │   ├── pagination.rs
-│   │   │   │   ├── password.rs
 │   │   │   │   ├── session.rs
+│   │   │   │   ├── cookies.rs
+│   │   │   │   ├── caches.rs
 │   │   │   │   ├── sha_hashes.rs
+│   │   │   │   ├── jwt_token.rs
+│   │   │   │   ├── password.rs
 │   │   │   │   ├── verification.rs
 │   │   │   │   └── validation.rs
+│   │   │   │
 │   │   │   ├── models
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── oauth_challenge.rs
-│   │   │   │   ├── refresh_token.rs
 │   │   │   │   ├── registration.rs
-│   │   │   │   ├── security_audit_log.rs
 │   │   │   │   ├── user.rs
-│   │   │   │   ├── user_device.rs
-│   │   │   │   ├── user_identity.rs
-│   │   │   │   ├── user_passkey.rs
 │   │   │   │   ├── user_password.rs
-│   │   │   │   └── webauthn_challenge.rs
+│   │   │   │   ├── user_identity.rs
+│   │   │   │   ├── user_device.rs
+│   │   │   │   └── refresh_token.rs
+│   │   │   │
+│   │   │   ├── lib.rs
 │   │   │   ├── config.rs
 │   │   │   ├── errors.rs
 │   │   │   ├── state.rs
+│   │   │   ├── extension.rs
+│   │   │   ├── oauth2_google.rs
 │   │   │   ├── routes.rs
-│   │   │   ├── openapi.rs
-│   │   │   └── lib.rs
+│   │   │   ├── router_middleware_jwt_authn.rs
+│   │   │   └── openapi.rs
+│   │   │
 │   │   ├── Toasty.toml
 │   │   ├── toasty
 │   │   │   ├── history.toml
@@ -74,13 +77,40 @@ workspace
 │   │   │   │   └── 0000_migration.sql
 │   │   │   └── snapshots
 │   │   │       └── 0000_snapshot.toml
+│   │   │
 │   │   ├── Cargo.toml
 │   │   ├── openapi.yaml
 │   │   ├── compose.yml
 │   │   ├── prod.Dockerfile
 │   │   ├── Dockerfile
+│   │   ├── justfile
+│   │   └── nats-server.conf
+│   │
+│   ├── authn_worker_notify
+│   │   ├── src
+│   │   │   ├── bin
+│   │   │   │   └── worker.rs
+│   │   │   ├── workers
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── verification_email.rs
+│   │   │   ├── lib.rs
+│   │   │   └── config.rs
+│   │   │
+│   │   ├── templates
+│   │   │   └── verification_email.html
+│   │   │
+│   │   ├── Cargo.toml
+│   │   ├── compose.yml
+│   │   ├── prod.Dockerfile
+│   │   ├── Dockerfile
 │   │   └── justfile
-│   └── README.md
+│   │
+│   └── nats_messages
+│       ├── src
+│       │   ├── lib.rs
+│       │   └── authn.rs
+│       └── Cargo.toml
+│
 ├── Cargo.lock
 ├── Cargo.toml
 ├── rustfmt.toml

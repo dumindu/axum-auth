@@ -1,6 +1,6 @@
 # List available commands
 help:
-    @just --list --unsorted --list-prefix '  ' --list-heading $'🚀AXUM\n'
+    @just --list --unsorted --list-prefix '  ' --list-heading $'🚀AUTHN\n'
     @echo ''
     @just --list --unsorted --list-prefix '    ' --list-heading $'  🔐AUTHN SERVICE\n' --justfile crates/authn_service/justfile
     @echo ''
