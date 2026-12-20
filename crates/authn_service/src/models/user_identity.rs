@@ -14,6 +14,7 @@ pub struct UserIdentity {
     pub last_used_at: Timestamp,
 
     #[key]
+    #[auto]
     pub id: Uuid,
 
     pub user_id: Uuid,

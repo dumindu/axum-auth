@@ -20,6 +20,9 @@ pub struct AppConf {
     pub secrets: SecretsConf,
 
     #[envconfig(nested)]
+    pub password_hash: PasswordHashConf,
+
+    #[envconfig(nested)]
     pub oauth2: OAuth2Conf,
 
     #[envconfig(nested)]
@@ -128,6 +131,14 @@ pub struct SecretsConf {
     pub password_pepper: SecretString,
     #[envconfig(from = "DEVICE_ID_HASH_SALT")]
     pub device_id_hash_salt: SecretString,
+}
+
+#[derive(Clone, Envconfig)]
+pub struct PasswordHashConf {
+    #[envconfig(from = "PASSWORD_HASH_M_COST", default = "19456")]
+    pub m_cost: u32,
+    #[envconfig(from = "PASSWORD_HASH_SEMAPHORE", default = "2")]
+    pub semaphore: usize,
 }
 
 #[derive(Envconfig)]

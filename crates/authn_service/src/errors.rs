@@ -14,6 +14,10 @@ pub struct ErrorResponse {
 
 #[derive(ToSchema)]
 pub enum Error {
+    // 503
+    // --- password ---
+    #[schema(rename = "PASSWORD_HASH_ACQUIRE_TIMEOUT")]
+    PasswordHashAcquireTimeout,
     // 500
     // --- db ---
     #[schema(rename = "DB_INSERT_FAILED")]
@@ -40,6 +44,8 @@ pub enum Error {
     PasswordHashContext,
     #[schema(rename = "PASSWORD_HASH_ACTION_FAILED")]
     PasswordHashAction,
+    #[schema(rename = "PASSWORD_HASH_ACQUIRE_FAILED")]
+    PasswordHashAcquire,
     // --- gen ---
     #[schema(rename = "PKCE_GEN_FAILED")]
     PkceGen,
@@ -63,6 +69,9 @@ pub enum Error {
     Oauth2InvalidToken,
     #[schema(rename = "OAUTH2_REVOKE_TOKEN_FAILED")]
     Oauth2RevokeToken,
+    // --- runtime ---
+    #[schema(rename = "RT_BLOCKING_TASK_JOIN_FAILED")]
+    RtBlockingTaskJoin,
     // 401
     #[schema(rename = "INVALID_GRANT")]
     InvalidGrant,
@@ -106,6 +115,11 @@ pub enum Error {
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
         let (status, bytes): (StatusCode, &'static [u8]) = match self {
+            // 503
+            // --- timeout ---
+            Error::PasswordHashAcquireTimeout => {
+                (StatusCode::SERVICE_UNAVAILABLE, b"{\"error\": \"PASSWORD_HASH_ACQUIRE_TIMEOUT\"}")
+            }
             // 500
             // --- db ---
             Error::DbInsert => {
@@ -144,6 +158,10 @@ impl IntoResponse for Error {
             Error::PasswordHashAction => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"PASSWORD_HASH_ACTION_FAILED\"}")
             }
+            Error::PasswordHashAcquire => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                b"{\"error\": \"PASSWORD_HASH_ACQUIRE_FAILED\"}",
+            ),
             // --- gen ---
             Error::PkceGen => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"PKCE_GEN_FAILED\"}")
@@ -177,6 +195,11 @@ impl IntoResponse for Error {
             Error::Oauth2RevokeToken => {
                 (StatusCode::INTERNAL_SERVER_ERROR, b"{\"error\": \"OAUTH2_REVOKE_TOKEN_FAILED\"}")
             }
+            // --- runtime ---
+            Error::RtBlockingTaskJoin => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                b"{\"error\": \"RT_BLOCKING_TASK_JOIN_FAILED\"}",
+            ),
             // 401
             Error::InvalidGrant => (StatusCode::UNAUTHORIZED, b"{\"error\": \"INVALID_GRANT\"}"),
             Error::InvalidCredentials => {

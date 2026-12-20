@@ -1,5 +1,8 @@
+use std::time::Duration;
+
 use axum::{extract::State, http::StatusCode, response::IntoResponse};
 use nats_messages::authn::VerificationEmail;
+use tokio::time::timeout;
 use tracing::error;
 
 use super::payload::RegistrationRequest;
@@ -85,8 +88,22 @@ pub async fn register(
         },
     )?;
 
-    let pepper = state.secrets_conf.password_pepper.expose_str().as_bytes();
-    let password_hash = password::hash(pepper, payload.password.as_bytes()).await?;
+    let pepper = state.secrets_conf.password_pepper.expose_str().to_string();
+    let password_string = payload.password;
+
+    let permit =
+        timeout(Duration::from_secs(1), state.password_hash_semaphore.clone().acquire_owned())
+            .await
+            .map_err(|_| Error::PasswordHashAcquireTimeout)?
+            .map_err(|_| Error::PasswordHashAcquire);
+    let password_hash_params = state.password_hash_params.clone();
+
+    let password_hash = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        password::hash(pepper.as_bytes(), password_string.as_bytes(), password_hash_params)
+    })
+    .await
+    .map_err(|_| Error::RtBlockingTaskJoin)??;
 
     toasty::create!(Registration {
         email,

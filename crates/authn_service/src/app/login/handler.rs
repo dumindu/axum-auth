@@ -1,5 +1,8 @@
+use std::time::Duration;
+
 use axum::{Json, extract::State, response::IntoResponse};
 use axum_extra::extract::cookie::CookieJar;
+use tokio::time::timeout;
 use tracing::error;
 
 use super::payload::LoginRequest;
@@ -55,9 +58,31 @@ pub async fn login(
         return Err(Error::Forbidden);
     }
 
-    let password_hash = &user.password.get().as_ref().ok_or(Error::InvalidGrant)?.password_hash;
-    let pepper = state.secrets_conf.password_pepper.expose_str().as_bytes();
-    if !password::verify(pepper, payload.password.as_bytes(), password_hash).await? {
+    let pepper = state.secrets_conf.password_pepper.expose_str().to_string();
+    let password_string = payload.password;
+    let password_hash =
+        user.password.get().as_ref().ok_or(Error::InvalidGrant)?.password_hash.clone();
+
+    let permit =
+        timeout(Duration::from_secs(1), state.password_hash_semaphore.clone().acquire_owned())
+            .await
+            .map_err(|_| Error::PasswordHashAcquireTimeout)?
+            .map_err(|_| Error::PasswordHashAcquire);
+    let password_hash_params = state.password_hash_params.clone();
+
+    let is_valid = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        password::verify(
+            pepper.as_bytes(),
+            password_string.as_bytes(),
+            &password_hash,
+            password_hash_params,
+        )
+    })
+    .await
+    .map_err(|_| Error::RtBlockingTaskJoin)??;
+
+    if !is_valid {
         return Err(Error::InvalidCredentials);
     }
 

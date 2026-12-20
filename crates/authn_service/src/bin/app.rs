@@ -1,8 +1,9 @@
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use async_nats::{ConnectOptions, jetstream};
 use authn_service::{AppConf, AppState, models::*, oauth2_google, routes};
 use mimalloc::MiMalloc;
+use tokio::sync::Semaphore;
 use tracing::info;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -67,11 +68,13 @@ async fn main() -> anyhow::Result<()> {
         db,
         cache,
         js,
-        oauth2_google: google_oauth2,
-        server_conf: conf.server,
-        secrets_conf: conf.secrets,
-        jwt_token_conf: conf.jwt,
-        cookies_conf: conf.cookies,
+        server_conf: Arc::new(conf.server),
+        secrets_conf: Arc::new(conf.secrets),
+        jwt_token_conf: Arc::new(conf.jwt),
+        cookies_conf: Arc::new(conf.cookies),
+        password_hash_params: argon2::Params::new(conf.password_hash.m_cost, 2, 1, None)?,
+        password_hash_semaphore: Arc::new(Semaphore::new(conf.password_hash.semaphore)),
+        oauth2_google: Arc::new(google_oauth2),
     };
 
     info!(%addr, "Starting server");
