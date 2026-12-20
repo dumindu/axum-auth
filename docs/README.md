@@ -24,7 +24,7 @@
 | authn-service-db| 0.0.0.0:5432  |
 | authn-service-nats | 0.0.0.0:4222  |
 | authn-service-cache | 0.0.0.0:6379  |
-| mailpit | 0.0.0.0:1025  |
+| mailpit | 0.0.0.0:8025  |
 
 # Just commands
 
@@ -81,3 +81,7 @@
 ## Logout Flow
 
 ![Logout](3.logout.svg)
+
+# Verification Email
+
+![Verification Email](4.verification-email.jpg)

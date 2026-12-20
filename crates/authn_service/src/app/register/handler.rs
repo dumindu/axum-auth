@@ -21,6 +21,7 @@ use crate::{
     responses(
         (status = 201, description = "Registration successful"),
         (status = 400, description = "Invalid payload", body = ErrorResponse),
+        (status = 401, description = "Invalid grant", body = ErrorResponse),
         (status = 403, description = "Forbidden request"),
         (status = 409, description = "Duplicate entity", body = ErrorResponse),
         (status = 422, description = "Unprocessable payload", body = ValidationErrorResponse),
@@ -33,8 +34,8 @@ pub async fn register(
 ) -> Result<impl IntoResponse, Error> {
     let email = &payload.email.to_ascii_lowercase();
 
-    let user_status = User::filter_by_email(email)
-        .select(User::fields().status())
+    let user = User::filter_by_email(email)
+        .include(User::fields().password())
         .first()
         .exec(&mut state.db)
         .await
@@ -43,10 +44,12 @@ pub async fn register(
             Error::DbFetch
         })?;
 
-    match user_status {
-        Some(UserStatus::Disabled) => return Err(Error::Forbidden),
-        Some(_) => return Err(Error::DuplicateEntity),
-        None => {}
+    if let Some(user) = user {
+        return Err(match user {
+            user if user.status != UserStatus::Active => Error::Forbidden,
+            user if user.password.get().is_none() => Error::InvalidGrant,
+            _user => Error::DuplicateEntity,
+        });
     }
 
     let verification_attempts = Registration::filter_by_email(email)

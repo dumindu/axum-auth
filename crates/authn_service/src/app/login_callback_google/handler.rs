@@ -1,17 +1,15 @@
-use axum::{
-    Json,
-    extract::{Query, State},
-    response::IntoResponse,
-};
+use axum::{Json, extract::State, response::IntoResponse};
 use axum_extra::extract::CookieJar;
 use jiff::Timestamp;
 use tracing::{error, info, warn};
 use uuid::Uuid;
 
-use super::query::GoogleCallbackQuery;
+use super::payload::GoogleCallbackRequest;
 use crate::{
     AppState,
-    app::{jwt_token::LoginResponse, oauth2_tokens, session},
+    app::{
+        ValidatedJson, ValidationErrorResponse, jwt_token::LoginResponse, oauth2_tokens, session,
+    },
     errors::{Error, ErrorResponse},
     models::{OauthChallenge, User, UserIdentity, UserStatus},
 };
@@ -20,10 +18,10 @@ const PROVIDER: &str = "google";
 const FLOW_TYPE: &str = "login";
 
 #[utoipa::path(
-    get,
+    post,
     path = "/v1/google/login/callback",
     tag = "auth",
-    params(GoogleCallbackQuery),
+    request_body = GoogleCallbackRequest,
     responses(
         (
             status = 200, description = "Login successful", body = LoginResponse,
@@ -36,29 +34,17 @@ const FLOW_TYPE: &str = "login";
         (status = 400, description = "Invalid query", body = ErrorResponse),
         (status = 401, description = "Unauthorized request", body = ErrorResponse),
         (status = 403, description = "Forbidden request"),
+        (status = 422, description = "Unprocessable payload", body = ValidationErrorResponse),
         (status = 500, description = "Internal failure", body = ErrorResponse)
     )
 )]
 pub async fn login_callback_google(
     State(mut state): State<AppState>,
     jar: CookieJar,
-    Query(query): Query<GoogleCallbackQuery>,
+    ValidatedJson(payload): ValidatedJson<GoogleCallbackRequest>,
 ) -> Result<impl IntoResponse, Error> {
-    if let Some(error) = query.error {
-        error!(target: "oauth2", %error, "login callback failed");
-        return Err(Error::Oauth2InvalidCallback);
-    }
-
-    let Some(code) = query.code else {
-        return Err(Error::Oauth2InvalidCallback);
-    };
-
-    let Some(state_uuid) = query.state.as_deref().and_then(|s| Uuid::parse_str(s).ok()) else {
-        return Err(Error::Oauth2InvalidCallback);
-    };
-
     let challenge =
-        OauthChallenge::get_by_state(&mut state.db, &state_uuid).await.map_err(|error| {
+        OauthChallenge::get_by_state(&mut state.db, &payload.state).await.map_err(|error| {
             if error.is_record_not_found() {
                 warn!(target: "oauth2", "db fetch failed-challenge");
                 Error::Forbidden
@@ -77,12 +63,13 @@ pub async fn login_callback_google(
     }
     let nonce = challenge.nonce.unwrap().to_string();
 
-    let token = state.oauth2_google.exchange_code(&code, &challenge.code_verifier).await.map_err(
-        |error| {
-            error!(target: "oauth2", %error, "exchange code call failed");
-            Error::Oauth2ExchangeCode
-        },
-    )?;
+    let token =
+        state.oauth2_google.exchange_code(&payload.code, &challenge.code_verifier).await.map_err(
+            |error| {
+                error!(target: "oauth2", %error, "exchange code call failed");
+                Error::Oauth2ExchangeCode
+            },
+        )?;
 
     state.oauth2_google.revoke_token(&token.access_token).await.map_err(|error| {
         error!(target: "oauth2", %error, "revoke token call failed");
@@ -132,7 +119,7 @@ pub async fn login_callback_google(
         info!(id = %new_user.id, "user created");
 
         let (jar, response) =
-            session::init(&mut state, jar, &new_user.id, &"TODO".to_owned()).await?;
+            session::init(&mut state, jar, &new_user.id, &payload.device_name).await?;
         return Ok((jar, Json(response)));
     };
 

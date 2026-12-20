@@ -29,32 +29,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /v1/google/login/callback:
-    get:
+    post:
       tags:
       - auth
       operationId: login_callback_google
-      parameters:
-      - name: code
-        in: query
-        required: false
-        schema:
-          type:
-          - string
-          - 'null'
-      - name: state
-        in: query
-        required: false
-        schema:
-          type:
-          - string
-          - 'null'
-      - name: error
-        in: query
-        required: false
-        schema:
-          type:
-          - string
-          - 'null'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleCallbackRequest'
+        required: true
       responses:
         '200':
           description: Login successful
@@ -84,6 +68,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: Forbidden request
+        '422':
+          description: Unprocessable payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
         '500':
           description: Internal failure
           content:
@@ -185,6 +175,12 @@ paths:
           description: Registration successful
         '400':
           description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Invalid grant
           content:
             application/json:
               schema:
@@ -296,6 +292,30 @@ components:
           $ref: '#/components/schemas/Error'
       examples:
       - '{"error": "DB_FETCH_FAILED"}'
+    GoogleCallbackRequest:
+      type: object
+      required:
+      - code
+      - state
+      - device_name
+      properties:
+        code:
+          type: string
+          examples:
+          - 4/0Abc-_ABC123
+          maxLength: 256
+          minLength: 10
+        device_name:
+          type: string
+          examples:
+          - iPhone 18 Pro
+          maxLength: 255
+          minLength: 5
+        state:
+          type: string
+          format: uuid
+          examples:
+          - 44bbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
     LoginRequest:
       type: object
       required:

@@ -24,7 +24,7 @@ workspace
 │   │   │   │   ├── login_callback_google
 │   │   │   │   │   ├── mod.rs
 │   │   │   │   │   ├── handler.rs
-│   │   │   │   │   └── query.rs
+│   │   │   │   │   └── payload.rs
 │   │   │   │   ├── login_with_google
 │   │   │   │   │   ├── mod.rs
 │   │   │   │   │   └── handler.rs

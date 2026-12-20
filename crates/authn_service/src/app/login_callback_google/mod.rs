@@ -1,15 +1,18 @@
 mod handler;
-mod query;
+mod payload;
 
-use axum::{Router, routing::get};
+use axum::{Router, routing::post};
 use utoipa::OpenApi;
 
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
-    Router::new().route("/", get(handler::login_callback_google))
+    Router::new().route("/", post(handler::login_callback_google))
 }
 
 #[derive(OpenApi)]
-#[openapi(paths(handler::login_callback_google))]
+#[openapi(
+    paths(handler::login_callback_google),
+    components(schemas(payload::GoogleCallbackRequest))
+)]
 pub struct Api;
